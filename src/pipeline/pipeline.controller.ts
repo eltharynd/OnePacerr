@@ -516,6 +516,18 @@ export class PipelineController {
 								`S${ma.arc}E${String(me.episode).padStart(2, '0')}${Context?.pipeline?.getReport()?.percentageString()} - Extended instead of Standard [${this.formatDownloadQueueStatus(queueResult)}]`,
 							)
 						}
+					} else if (this.config.PIPELINE_SKIP_DOWNLOADS) {
+						Logger.info(
+							`S${ma.arc}E${String(me.episode).padStart(2, '0')}${Context?.pipeline?.getReport()?.percentageString()} - CRC32 Mismatch [Download skipped]`,
+						)
+					} else {
+						const queueResult = await this.addToDownloadQueue(
+							me,
+							this.config.PIPELINE_PREFER_EXTENDED && !!me.files?.extended,
+						)
+						Logger.info(
+							`S${ma.arc}E${String(me.episode).padStart(2, '0')}${Context?.pipeline?.getReport()?.percentageString()} - CRC32 Mismatch [${this.formatDownloadQueueStatus(queueResult)}]`,
+						)
 					}
 				} else if (
 					CRC32 == me.files?.standard?.CRC32 ||
