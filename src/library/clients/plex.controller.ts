@@ -81,6 +81,14 @@ export class PlexController implements ILibraryController {
 		episode: EpisodeMetadata,
 		pathAccordingToMediaServer?: boolean,
 	): Promise<string> {
+		if (!this.show) await this.fetchShow()
+		if (!this.show) {
+			Logger.debug(
+				`Show '${environment.LIBRARY_SERIES_NAME}' does not exist on Plex yet...`,
+			)
+			return null
+		}
+
 		let _episode
 		try {
 			_episode = await this.show.episode({
@@ -204,6 +212,7 @@ export class PlexController implements ILibraryController {
 		const attempt = async (attemptsLeft: number) => {
 			try {
 				Logger.debug(`Metadata update attempt`)
+				if (!this.show) await this.fetchShow()
 				let _episode = await this.show.episode({
 					season: episode.arc,
 					episode: episode.episode,
